@@ -21,17 +21,16 @@ void clearBuffer(){
     int tempChar;
     while((tempChar=getchar())!='\n'&&tempChar!=EOF);//Esta linha o que faz é enquanto o character conseguir ler valores que não sejam um new Line(\n) ou um final de linha(EOF||\0)
 }
-
-char* toLowerCase(char *stringOriginal){
-    int stringSize = strlen(stringOriginal);
-    char stringLowerCase[stringSize];
-
-    for(int index = 0; index< stringSize; index++){
-        if(stringOriginal[index]== '\0'){break;}
-        if(stringLowerCase[index]!= ' '){stringOriginal[index] = tolower((int)stringOriginal[index]);}
-        else{ stringLowerCase[index]= ' ';}
+//Poupar trabalho agora está coisa maravilhosa só altera diretamente os valores na memoria
+void toLowerCase(char *stringOriginal, char *originalInLowerCase){  
+    originalInLowerCase[0]= EOF;
+    int index = 0;
+    while(stringOriginal[index] != EOF){
+        originalInLowerCase[index] = tolower((int)stringOriginal[index]);
+        index++;
     }
-    return stringLowerCase;
+    printf("Teste in the toLowerCase method:\n");
+    printf("%s\n",originalInLowerCase);
 }
 void showItem(Item item){
     printf("Nome:%s \n\tRanke:%s,\n\tStatus:\n\t\t%s\n\tCusto:%dGP\n\t,Stock:%du\n",
@@ -44,15 +43,15 @@ void showItem(Item item){
 }
 
 int searchAndShowTheItem(char *valueToSearch, Item *stock){
+    char stockInLowerCase[MAX_NAME_SIZE];
     for(int index = 0; index< MAX_STOCK_SIZE; index++)
-    {
-        if(strcmp(toLowerCase(stock[index].nome), valueToSearch)==0)
+    {   toLowerCase(stock[index].nome,stockInLowerCase);
+        if(strcmp(stockInLowerCase, valueToSearch)==0)
         {
             printf("---encontrado---\n");
             showItem(stock[index]);
             return 0;
-        }        
-
+        }               
     }
     return 1;
 }
@@ -75,26 +74,32 @@ int main(void){
     
 
     char searchedItem[MAX_NAME_SIZE],
-         choosedOption[MAX_NAME_SIZE]="Sair";
+         searchedItemInLowerCase[MAX_NAME_SIZE],
+         choosedOption[MAX_NAME_SIZE]="Sair",
+         choosedOptionInLoweCase[MAX_NAME_SIZE];
+
     printf("---Saudações---");
     do{
         
         showStock(Stock);
         printf("\nO que deseja fazer:\n\t \"ver\" item\n\t\"Comprar\" item\n introduza a optção desenjada:");scanf("%s",choosedOption);clearBuffer();
-
-        if(strcmp(toLowerCase(choosedOption),"ver")){
+        toLowerCase(choosedOption,choosedOptionInLoweCase);
+        if(strcmp(choosedOptionInLoweCase,"ver")){
                 printf("Qual o nome do item que deseja olhar: ");scanf("%s", searchedItem);clearBuffer();
-                if(searchAndShowTheItem(searchedItem,Stock)==1){printf("Item não encontrado");}
-        }else if(strcmp(toLowerCase(choosedOption),"comprar")){
+                
+                toLowerCase(searchedItem, searchedItemInLowerCase);
+
+                if(searchAndShowTheItem(searchedItemInLowerCase,Stock)==1){printf("Item não encontrado");}
+        }else if(strcmp(choosedOptionInLoweCase,"comprar")){
                 printf("%s", choosedOption);
         }else{
                 printf("Opção Desejada não foi encontrada tente novamente");
                 continue;
         }
         printf("Deseja Compra Mais: \n\t Continuar \n\t Sair"); scanf("%s",searchedItem);clearBuffer();
-   
-
-    }while(strcmp(toLowerCase(searchedItem),OUTPUT_STRING)!=0);
+        toLowerCase(searchedItem, searchedItemInLowerCase);
+        
+    }while(strcmp(searchedItemInLowerCase,OUTPUT_STRING)!=0);
     
     return 0;
 }
